@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#173b2b"><title>Control de gastos</title>
+<style>
+
+:root{
+ --forest:#123b2b;--forest-2:#1d6045;--mint:#dff3e8;--mint-2:#eff8f2;
+ --paper:#f5f7f3;--white:#fff;--ink:#182820;--muted:#718078;
+ --line:#e6ece7;--gold:#f3d99b;--red:#b53b32;--shadow:0 12px 34px rgba(25,58,41,.07)
+}
+*{box-sizing:border-box}
+html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 100% 0%,#e5f1e8 0,transparent 34%),var(--paper)}
+button,input,select{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+button:active{transform:scale(.985)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8fc8a9;outline-offset:2px}
+.wrap{max-width:660px;margin:0 auto;padding:18px 16px 34px}
+.head{position:relative;overflow:hidden;color:#fff;padding:26px 23px 24px;border-radius:27px;
+ background:linear-gradient(135deg,#103b2a 0%,#1d6045 60%,#2c7855 100%);
+ box-shadow:0 16px 34px rgba(20,68,45,.2);isolation:isolate}
+.head:before,.head:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.head:before{width:220px;height:220px;right:-76px;top:-112px;background:rgba(255,255,255,.08)}
+.head:after{width:155px;height:155px;right:34px;bottom:-115px;border:1px solid rgba(255,255,255,.18)}
+.head-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#b9ddc6;margin-bottom:10px}.head h1{font-size:clamp(25px,6vw,31px);letter-spacing:-.8px;line-height:1.1;margin:0 0 9px;font-weight:800}
+.head .muted{opacity:.82;font-size:13px;letter-spacing:.2px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0}
+.card{position:relative;min-width:0;background:rgba(255,255,255,.9);border:1px solid rgba(225,234,227,.85);
+ border-radius:19px;padding:16px 15px;box-shadow:0 5px 18px rgba(23,57,40,.035)}
+.card:nth-child(2){background:linear-gradient(145deg,#e1f4e8,#f2fbf5);border-color:#cde8d6}
+.card:nth-child(2) .amount{color:#17603e}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:750;line-height:1.3}
+.amount{font-size:clamp(20px,5vw,25px);font-weight:800;letter-spacing:-.7px;margin-top:8px;line-height:1.15;overflow-wrap:anywhere}
+.negative{color:var(--red)!important}
+section{background:var(--white);border:1px solid #e9eee9;border-radius:23px;padding:20px;margin:13px 0;box-shadow:var(--shadow)}
+h2{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:-.35px;font-weight:800;margin:0 0 17px}
+h2:before{content:"";width:5px;height:21px;border-radius:9px;background:linear-gradient(var(--forest-2),#8bc5a2);flex:0 0 5px}
+label{display:block;font-size:12px;letter-spacing:.2px;color:#53645a;font-weight:700;margin:14px 0 7px}
+input,select{display:block;width:100%;min-height:48px;padding:12px 14px;border:1px solid #dfe7e0;border-radius:13px;background:#fbfcfb;color:var(--ink);box-shadow:inset 0 1px 2px rgba(10,30,18,.025);transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:#a2ada5}
+input:focus,select:focus{border-color:#6fb18b;box-shadow:0 0 0 4px rgba(111,177,139,.13);outline:none}
+button{display:block;width:100%;min-height:48px;padding:13px 16px;border:0;border-radius:14px;margin-top:14px;
+ background:linear-gradient(135deg,#1b6846,#174e35);color:white;font-weight:750;font-size:14px;letter-spacing:.1px;
+ box-shadow:0 7px 15px rgba(24,93,60,.14)}
+button:hover{filter:brightness(1.04);box-shadow:0 9px 19px rgba(24,93,60,.18)}
+button.secondary{background:#edf5ef;color:#1b583b;border:1px solid #dcebe0;box-shadow:none}
+button.secondary:hover{background:#e2f0e6}
+button.danger{background:#fff1ef;color:#a72e26;border:1px solid #f5dcd8;box-shadow:none}
+button.danger:hover{background:#ffe7e3}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{font-size:12px;color:#7a887f;line-height:1.55;margin-top:11px}
+#msg,#incomeMsg{padding:0 2px;font-weight:600}
+#history{margin-top:3px}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #edf1ed}
+.entry-info{min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:650}
+.entry small{display:block;color:#8a968e;margin-top:5px;font-size:11px;font-weight:500}
+.entry-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.entry-actions strong{white-space:nowrap;font-size:14px;font-weight:800}
+.entry-actions button{width:auto;min-height:34px;padding:7px 10px;margin:0;font-size:11px;border-radius:10px;touch-action:manipulation}
+.entry:last-child{border-bottom:0}
+.empty{color:#8b978f;font-size:13px;background:#f7faf7;border:1px dashed #dce7de;border-radius:14px;padding:17px}
+#export{margin-top:18px}
+#clear{margin-top:10px}
+.wrap>p.note{padding:0 6px;margin:17px 0 0;text-align:center;font-size:11px}
+@media(min-width:520px){
+ .wrap{padding:24px 20px 40px}
+ .head{padding:30px}
+ .cards{gap:13px}
+ .card{padding:19px}
+ section{padding:23px}
+}
+@media(max-width:380px){
+ .wrap{padding:12px 10px 26px}
+ .head{padding:22px 18px;border-radius:22px}
+ .cards{gap:8px}
+ .card{padding:13px 11px;border-radius:16px}
+ .label{font-size:10px}
+ section{padding:16px;border-radius:19px}
+ .entry{gap:8px}
+ .entry-actions{gap:6px}
+ .entry-actions button{padding:7px 8px}
+ .entry-actions strong{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+
+</style></head><body><main class="wrap">
+<div class="head"><div class="head-kicker">MI FINANZAS</div><h1>Control de gastos</h1><div class="muted">Presupuesto personal · hasta la quincena</div></div>
+<div class="cards"><div class="card"><div class="label">Dinero inicial</div><div class="amount" id="initial">S/ 300.00</div></div><div class="card"><div class="label">Disponible</div><div class="amount" id="available">S/ 300.00</div></div><div class="card"><div class="label">Gastos registrados</div><div class="amount" id="spent">S/ 0.00</div></div><div class="card"><div class="label">Dinero extra</div><div class="amount" id="extraTotal">S/ 0.00</div></div><div class="card"><div class="label">Límite diario</div><div class="amount" id="daily">S/ 30.00</div></div></div>
+<section><h2>Registrar gasto</h2><label for="desc">¿En qué gastaste?</label><input id="desc" placeholder="Ej. comida" maxlength="80"><div><label for="cost">Monto (S/)</label><input id="cost" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></div><div class="note">La fecha y hora se registrarán automáticamente al agregar el gasto.</div><button id="add">Agregar gasto</button><div id="msg" class="note" role="status"></div></section>
+<section><h2>Agregar dinero extra</h2>
+<label for="incomeSource">¿Quién te dio o prestó el dinero?</label>
+<select id="incomeSource"><option value="Mi hermano">Mi hermano</option><option value="Mi mamá">Mi mamá</option><option value="Otro">Otra persona</option></select>
+<label for="incomeDesc">Detalle (opcional)</label><input id="incomeDesc" maxlength="80" placeholder="Ej. apoyo para la quincena">
+<label for="incomeAmount">Monto recibido (S/)</label><input id="incomeAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
+<button id="addIncome">Agregar dinero al saldo</button><div id="incomeMsg" class="note" role="status"></div></section>
+<section><h2>Configurar presupuesto</h2><div class="row"><div><label for="budget">Dinero inicial (S/)</label><input id="budget" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label for="limit">Límite diario (S/)</label><input id="limit" type="number" min="0" step="0.01" inputmode="decimal"></div></div><button id="save" class="secondary">Guardar presupuesto</button></section>
+<section><h2>Historial</h2><div id="history" class="empty">Todavía no registras gastos.</div><button id="export" class="secondary">Exportar historial CSV</button><button id="clear" class="danger">Reiniciar todo al presupuesto inicial</button></section>
+<p class="note">Los datos se guardan en este navegador y dispositivo. Si abres el archivo en una vista previa de ChatGPT, puede que no se guarden o que los controles no funcionen. Para conservarlos de forma fiable, abre la página en Safari y evita borrar los datos del navegador.</p>
+</main><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const key='gastos_quincena_v2';
+const DEFAULTS={initial:300,limit:30,items:[],incomes:[]};
+let state={...DEFAULTS};
+let resetArmed=false;
+function dateTimeNow(){return new Intl.DateTimeFormat('es-PE',{dateStyle:'short',timeStyle:'short',hour12:false}).format(new Date())}
+function money(n){return 'S/ '+Number(n||0).toFixed(2)}
+function showMessage(message){$('msg').textContent=message}
+function load(){
+  try{
+    const raw=localStorage.getItem(key);
+    if(raw){
+      const saved=JSON.parse(raw);
+      if(Number.isFinite(saved.initial)&&Number.isFinite(saved.limit)&&Array.isArray(saved.items)){
+        state={initial:saved.initial,limit:saved.limit,items:saved.items.filter(x=>x&&typeof x.description==='string'&&Number.isFinite(Number(x.amount))).map(x=>({...x,amount:Number(x.amount),id:String(x.id||makeId())})),incomes:Array.isArray(saved.incomes)?saved.incomes.filter(x=>x&&typeof x.description==='string'&&Number.isFinite(Number(x.amount))).map(x=>({...x,amount:Number(x.amount),id:String(x.id||makeId())})):[]};
+      }
+    }
+  }catch(e){showMessage('No se pudo acceder al almacenamiento. Los cambios estarán disponibles durante esta sesión.')}
+}
+function saveState(){
+  try{localStorage.setItem(key,JSON.stringify(state));return true}
+  catch(e){showMessage('No se pudo guardar en este navegador. Abre el archivo directamente en Safari para conservar los datos.');return false}
+}
+function makeId(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
+function render(){
+  const spent=state.items.reduce((sum,item)=>sum+Number(item.amount||0),0);
+  const extra=(state.incomes||[]).reduce((sum,item)=>sum+Number(item.amount||0),0);
+  const available=state.initial+extra-spent;
+  $('initial').textContent=money(state.initial);$('available').textContent=money(available);
+  $('available').classList.toggle('negative',available<0);$('spent').textContent=money(spent);
+  $('extraTotal').textContent=money(extra);$('daily').textContent=money(state.limit);
+  $('budget').value=state.initial;$('limit').value=state.limit;
+  const history=$('history');history.replaceChildren();
+  const entries=[
+    ...state.items.map(item=>({...item,kind:'expense'})),
+    ...(state.incomes||[]).map(item=>({...item,kind:'income'}))
+  ].sort((a,b)=>Number(b.timestamp||0)-Number(a.timestamp||0));
+  if(!entries.length){history.textContent='Todavía no registras movimientos.';history.className='empty';return}
+  history.className='';
+  entries.forEach(item=>{
+    const entry=document.createElement('div');entry.className='entry';
+    const left=document.createElement('div');left.className='entry-info';left.textContent=(item.kind==='income'?'Dinero extra · ':'')+item.description;
+    const small=document.createElement('small');small.textContent=item.datetime||item.date||'';left.appendChild(small);
+    const right=document.createElement('div');right.className='entry-actions';
+    const amount=document.createElement('strong');amount.textContent=(item.kind==='income'?'+ ':'− ')+money(item.amount);
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Quitar';remove.className='danger remove-movement';
+    remove.dataset.movementKind=item.kind;remove.dataset.movementId=item.id;
+    right.append(amount,remove);entry.append(left,right);history.appendChild(entry);
+  });
+}
+$('add').addEventListener('click',()=>{
+  const description=$('desc').value.trim();
+  const rawAmount=$('cost').value.trim();
+  const amount=Number(rawAmount);
+  if(!description||!rawAmount||!Number.isFinite(amount)||amount<=0){showMessage('Completa la descripción y coloca un monto mayor que cero.');return}
+  const now=new Date();
+  state.items.push({id:makeId(),description,amount:Math.round(amount*100)/100,date:now.toLocaleDateString('es-PE'),datetime:dateTimeNow(),timestamp:now.getTime()});
+  saveState();render();$('desc').value='';$('cost').value='';showMessage('Gasto agregado al historial.');
+});
+// Delegación: el botón Quitar sigue funcionando aunque el historial se vuelva a dibujar.
+$('history').addEventListener('click',event=>{
+  const button=event.target.closest('button.remove-movement');
+  if(!button)return;
+  const kind=button.dataset.movementKind;
+  const collection=kind==='income'?(state.incomes||[]):state.items;
+  const index=collection.findIndex(item=>String(item.id)===String(button.dataset.movementId));
+  if(index<0){showMessage('No se encontró ese movimiento. Actualiza el historial e inténtalo nuevamente.');return}
+  const removed=collection[index];
+  collection.splice(index,1);saveState();render();
+  showMessage('Se quitó '+removed.description+' ('+money(removed.amount)+') del historial.');
+});
+$('addIncome').addEventListener('click',()=>{
+  const source=$('incomeSource').value;
+  const detail=$('incomeDesc').value.trim();
+  const rawAmount=$('incomeAmount').value.trim();
+  const amount=Number(rawAmount);
+  if(!rawAmount||!Number.isFinite(amount)||amount<=0){$('incomeMsg').textContent='Ingresa un monto mayor que cero.';return}
+  const now=new Date();
+  state.incomes=state.incomes||[];
+  state.incomes.push({id:makeId(),description:source+(detail?' · '+detail:''),amount:Math.round(amount*100)/100,date:now.toLocaleDateString('es-PE'),datetime:dateTimeNow(),timestamp:now.getTime()});
+  saveState();render();$('incomeDesc').value='';$('incomeAmount').value='';
+  $('incomeMsg').textContent='Dinero extra agregado al saldo disponible.';
+});
+$('save').addEventListener('click',()=>{
+  const initial=Number($('budget').value),limit=Number($('limit').value);
+  if($('budget').value.trim()===''||$('limit').value.trim()===''||!Number.isFinite(initial)||initial<0||!Number.isFinite(limit)||limit<0){showMessage('Ingresa valores válidos para el presupuesto y el límite diario.');return}
+  state.initial=Math.round(initial*100)/100;state.limit=Math.round(limit*100)/100;saveState();render();showMessage('Presupuesto guardado.');
+});
+$('clear').addEventListener('click',()=>{
+  if(!resetArmed){resetArmed=true;$('clear').textContent='Confirmar reinicio';showMessage('Presiona nuevamente “Confirmar reinicio” para borrar el historial y volver al presupuesto inicial.');return}
+  resetArmed=false;$('clear').textContent='Reiniciar todo al presupuesto inicial';
+  state={initial:DEFAULTS.initial,limit:DEFAULTS.limit,items:[],incomes:[]};saveState();render();showMessage('Reinicio completado: presupuesto S/ 300.00, límite diario S/ 30.00 e historial vacío.');
+});
+$('export').addEventListener('click',()=>{
+  if(!state.items.length&&!(state.incomes||[]).length){showMessage('No hay movimientos para exportar.');return}
+  const rows=[['Fecha y hora','Tipo','Descripción','Monto'],...state.items.map(item=>[item.datetime||item.date||'','Gasto',item.description,Number(item.amount).toFixed(2)]),...(state.incomes||[]).map(item=>[item.datetime||item.date||'','Dinero extra',item.description,Number(item.amount).toFixed(2)])];
+  const csv='\ufeff'+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='historial_gastos.csv';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);showMessage('Se preparó el archivo CSV del historial.');
+});
+load();render();
+})();
+</script></body></html>
